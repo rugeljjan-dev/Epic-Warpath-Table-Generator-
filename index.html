@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Epic Warpath Terrain Generator</title>
+  <meta name="description" content="A procedural terrain generator for Epic Warpath wargames. Create and customize modular battlefield boards with 2-inch hex tiles and linear obstacles.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar Control Panel -->
+  <aside>
+    <header>
+      <h1><span>EPIC</span> WARPATH</h1>
+      <div class="subtitle">Tactical Terrain Generator</div>
+    </header>
+
+    <div class="sidebar-content">
+      
+      <!-- Board Dimensions -->
+      <div class="control-group">
+        <div class="group-title">Board Size</div>
+        <div class="option-grid" id="board-size-options">
+          <button class="btn-option" data-size="small">Small (3'x3')<br><span style="font-size:0.75rem;opacity:0.7;">18x18 hexes</span></button>
+          <button class="btn-option active" data-size="medium">Medium (4'x4')<br><span style="font-size:0.75rem;opacity:0.7;">24x24 hexes</span></button>
+          <button class="btn-option" data-size="large">Large (6'x4')<br><span style="font-size:0.75rem;opacity:0.7;">36x24 hexes</span></button>
+          <button class="btn-option" data-size="custom">Custom Grid<br><span style="font-size:0.75rem;opacity:0.7;">Define size</span></button>
+        </div>
+      </div>
+
+      <!-- Terrain Theme -->
+      <div class="control-group">
+        <div class="group-title">Battlefield Theme</div>
+        <div class="option-grid" id="theme-options">
+          <button class="btn-option active" data-theme="industrial">Industrial</button>
+          <button class="btn-option" data-theme="ruins">City Ruins</button>
+          <button class="btn-option" data-theme="alien">Alien Frontier</button>
+          <button class="btn-option" data-theme="rural">Rural Battlefield</button>
+        </div>
+      </div>
+
+      <!-- Generation Densities -->
+      <div class="control-group">
+        <div class="group-title">Terrain Densities</div>
+        
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Difficult Terrain</span>
+            <span class="slider-value" id="val-difficult">20%</span>
+          </div>
+          <input type="range" id="density-difficult" min="0" max="50" value="20">
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Impassable Terrain</span>
+            <span class="slider-value" id="val-impassable">8%</span>
+          </div>
+          <input type="range" id="density-impassable" min="0" max="25" value="8">
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Occupied Buildings</span>
+            <span class="slider-value" id="val-buildings">6%</span>
+          </div>
+          <input type="range" id="density-buildings" min="0" max="20" value="6">
+        </div>
+
+        <div class="slider-container">
+          <div class="slider-label">
+            <span>Linear Obstacles</span>
+            <span class="slider-value" id="val-linear">15%</span>
+          </div>
+          <input type="range" id="density-linear" min="0" max="40" value="15">
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button class="btn-action" id="btn-generate">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        Generate Battlefield
+      </button>
+
+      <!-- Draw Tools Palette -->
+      <div class="control-group">
+        <div class="group-title">Editor Tools</div>
+        <div class="brush-grid" id="brush-selector">
+          <button class="btn-brush active" data-brush="select">
+            <span class="brush-color color-open"></span> Inspect (Select)
+          </button>
+          <button class="btn-brush" data-brush="open">
+            <span class="brush-color color-open"></span> Open Ground
+          </button>
+          <button class="btn-brush" data-brush="difficult">
+            <span class="brush-color color-difficult"></span> Difficult Terrain
+          </button>
+          <button class="btn-brush" data-brush="impassable">
+            <span class="brush-color color-impassable"></span> Impassable Rocks
+          </button>
+          <button class="btn-brush" data-brush="building">
+            <span class="brush-color color-building"></span> Building
+          </button>
+          <button class="btn-brush" data-brush="ruin">
+            <span class="brush-color color-ruin"></span> Ruins
+          </button>
+          <button class="btn-brush" data-brush="linear">
+            <span class="brush-color color-linear"></span> Border Obstacle
+          </button>
+          <button class="btn-brush" data-brush="eraser">
+            <span class="brush-color color-eraser"></span> Eraser
+          </button>
+        </div>
+      </div>
+
+      <!-- Deployment Overlay -->
+      <div class="control-group">
+        <div class="group-title">Deployment Zones</div>
+        <select class="btn-option" id="deployment-select" style="width: 100%; text-align: left; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg fill=%22%2300f2fe%22 height=%2224%22 viewBox=%220 0 24 24%22 width=%2224%22 xmlns=%22http://www.w3.org/2000/svg%22><path d=%22M7 10l5 5 5-5z%22/><path d=%22M0 0h24v24H0z%22 fill=%22none%22/></svg>'); background-repeat: no-repeat; background-position: right 10px center;">
+          <option value="none" selected>None (Clean Grid)</option>
+          <option value="battleline">Battleline (Standard Opposite)</option>
+          <option value="spearhead">Spearhead (Quarter Incursions)</option>
+          <option value="search_destroy">Search and Destroy (Diagonal)</option>
+          <option value="refused_flank">Refused Flank (Short Edge + Side)</option>
+        </select>
+      </div>
+
+      <!-- File Actions -->
+      <div class="control-group">
+        <div class="group-title">Export / Save</div>
+        <div class="file-actions">
+          <button class="btn-secondary" id="btn-save">Save Board</button>
+          <button class="btn-secondary" id="btn-load">Load Board</button>
+          <input type="file" id="file-input" style="display: none;" accept=".json">
+        </div>
+        <button class="btn-secondary" id="btn-export" style="width: 100%; margin-top: 8px;">Export PNG Image</button>
+      </div>
+
+    </div>
+
+    <!-- Sidebar Footer Details -->
+    <footer>
+      <div id="footer-dimensions">Hex Grid: 24 x 24</div>
+      <div>1 Hex = 2 Inches (flat-to-flat)</div>
+    </footer>
+  </aside>
+
+  <!-- Interactive Canvas Workspace -->
+  <main>
+    <!-- Floating HUD Overlay -->
+    <div class="hud-bar">
+      <div class="hud-group">
+        <div class="hud-info" id="hud-board-info">
+          Board: <span>48" x 48"</span> | Theme: <span>Industrial Wasteland</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn" id="hud-zoom-in" title="Zoom In">+</button>
+        <button class="hud-btn" id="hud-zoom-out" title="Zoom Out">-</button>
+        <button class="hud-btn" id="hud-reset-view" title="Reset/Center View">👁</button>
+        <button class="hud-btn" id="hud-toggle-rules" title="Show/Hide Rules Help">?</button>
+      </div>
+    </div>
+
+    <!-- Canvas Wrapper -->
+    <div class="canvas-container" id="canvas-container">
+      <canvas id="board-canvas"></canvas>
+    </div>
+
+    <!-- Rules Hover Help Tooltip (Floating Panel) -->
+    <div class="rules-overlay hidden" id="rules-overlay">
+      <div class="rules-title">
+        <span id="rules-header-title">Terrain: Ruins</span>
+        <span class="close-btn" id="rules-close">✕</span>
+      </div>
+      <div class="rule-detail" id="rules-body">
+        <strong>Difficult Terrain:</strong> Movement is restricted. Units cannot sprint and are capped at their standard Advance Speed.
+        <span>Cover: Provides Light Cover (-1 to hit) to infantry/vehicles.</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Custom Grid Modal (Dialog) -->
+  <div class="modal-overlay" id="custom-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Custom Grid Setup</span>
+        <span class="close-btn" id="custom-close">✕</span>
+      </div>
+      <div class="modal-body">
+        <p>Set custom dimensions in terms of 2-inch hexes. A standard wargame table is 48" (24 hexes) wide.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 15px 0;">
+          <div>
+            <label style="display:block; font-family: var(--font-ui); font-size: 0.9rem; color: var(--text-muted); margin-bottom: 5px;">WIDTH (TILES)</label>
+            <input type="number" id="custom-width" min="4" max="60" value="24" style="background:#1e293b; border:1px solid var(--border-glow); padding:10px; color:#fff; width:100%; border-radius:6px; font-family:var(--font-ui); font-size:1.1rem;">
+          </div>
+          <div>
+            <label style="display:block; font-family: var(--font-ui); font-size: 0.9rem; color: var(--text-muted); margin-bottom: 5px;">HEIGHT (TILES)</label>
+            <input type="number" id="custom-height" min="4" max="60" value="24" style="background:#1e293b; border:1px solid var(--border-glow); padding:10px; color:#fff; width:100%; border-radius:6px; font-family:var(--font-ui); font-size:1.1rem;">
+          </div>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted);" id="custom-inches-preview">Preview: 48" x 48" (4.0 x 4.0 feet)</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-custom-cancel">Cancel</button>
+        <button class="btn-action" id="btn-custom-apply">Apply Grid</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Welcome / Instructions Modal -->
+  <div class="modal-overlay open" id="welcome-modal">
+    <div class="modal" style="width: 550px;">
+      <div class="modal-header">
+        <span>Epic Warpath Terrain Generator</span>
+        <span class="close-btn" id="welcome-close">✕</span>
+      </div>
+      <div class="modal-body">
+        <p style="font-weight: 600; color: var(--accent-cyan); margin-bottom: 15px;">Welcome Commander! Populating your sci-fi epic-scale wargame table is now fully automated.</p>
+        
+        <p style="margin-bottom: 8px;"><strong>How to Control the Workspace:</strong></p>
+        <ul>
+          <li><strong>Pan:</strong> Left-click and drag the background or use touch drag.</li>
+          <li><strong>Zoom:</strong> Scroll with your mouse wheel, pinch to zoom, or use the HUD controls (+/-).</li>
+          <li><strong>Paint:</strong> Select a brush from the sidebar and click/drag on the board to customize.</li>
+        </ul>
+
+        <p style="margin-bottom: 8px;"><strong>Dual-Mode Brush Painting:</strong></p>
+        <ul>
+          <li>Click near the <strong>center of a hex</strong> to change its terrain type.</li>
+          <li>Click near a <strong>hex border edge</strong> to place or erase a linear obstacle (like a defensive wall or pipeline).</li>
+        </ul>
+
+        <p style="margin-bottom: 8px;"><strong>Rule Inspection:</strong></p>
+        <ul>
+          <li>Select the <strong>Inspect (Select)</strong> tool and click any tile or border to read its official Epic Warpath cover and movement rules.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-action" id="btn-welcome-start" style="width: 100%;">Prepare for Deployment</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
